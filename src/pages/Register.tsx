@@ -1,3 +1,4 @@
+// Register.tsx
 import { useState, useEffect } from 'react';
 import { adminUserService } from '../services/admin';
 import { useNavigate } from 'react-router-dom';
@@ -246,7 +247,7 @@ const Register = () => {
                       <option value="">Sélectionnez une station</option>
                       {stations.map(station => (
                         <option key={station.id_station} value={station.id_station}>
-                          {station.name} {/* Corrigé: station.name au lieu de station.nom */}
+                          {station.nom_station} {/* Corrigé: station.name au lieu de station.nom */}
                         </option>
                       ))}
                     </select>
@@ -277,7 +278,7 @@ const Register = () => {
                       <option value="">Sélectionnez un rôle</option>
                       {roles.map(role => (
                         <option key={role.id} value={role.id}>
-                          {role.name}
+                          {role.role}
                         </option>
                       ))}
                     </select>

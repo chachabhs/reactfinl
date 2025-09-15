@@ -14,7 +14,7 @@ const Leaves: React.FC = () => {
       setError('');
       try {
         const data = await leaveService.getAll();
-        setLeaves(data);
+        setLeaves(data?.data?.data);
       } catch (error) {
         console.error(error);
         setError('Erreur lors du chargement des congés.');

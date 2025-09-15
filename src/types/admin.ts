@@ -175,21 +175,12 @@ export interface DemandeMutation {
   date_demande: string;
   created_at: string;
   updated_at: string;
-  employee?: Employee;
-  stationSource?: Station;
-  stationDestination?: Station;
+  employe?: Employee;
+  station_source?: Station;
+  station_destination?: Station;
 }
 
-export interface DemandeRecrutement {
-  id: number;
-  poste_id: number;
-  nombre_candidats: number;
-  motif: string;
-  statut: string;
-  created_at: string;
-  updated_at: string;
-  poste?: Poste;
-}
+
 
 export interface Affictation {
   id: number;
@@ -201,7 +192,7 @@ export interface Affictation {
   statut: 'en_attente' | 'active' | 'inactive' | 'terminee' | 'annulee';
   created_at: string;
   updated_at: string;
-  employee?: Employee;
+  employe?: Employee;
   poste?: Poste;
   station?: Station;
 }
@@ -211,6 +202,7 @@ export interface Remplacement {
   employe_remplace_id: number;
   employe_remplacant_id: number;
   date_debut: string;
+  
   date_fin: string;
   motif: string;
   statut: 'en_cours' | 'termine' | 'annule';
@@ -227,7 +219,7 @@ export interface Planning {
   date_fin: string;
   created_at: string;
   updated_at: string;
-  employee?: Employee;
+  employe?: Employee;
 }
 
 export interface Candidat {
@@ -430,3 +422,47 @@ export interface StationUI {
   employesCount: number;
   raw?: StationBackend;
 }
+// src/types/admin.ts
+
+// Types pour les demandes de recrutement
+export interface DemandeRecrutement {
+  id: number;
+  nom_candidat: string;
+  prenom_candidat: string;
+  email_candidat?: string;
+  telephone_candidat?: string;
+  adresse_candidat?: string;
+  experience_professionnelle?: string;
+  poste_id?: number;
+  station_id?: number;
+  statut: 'en_attente' | 'en_cours' | 'approuve' | 'refuse' | 'annule';
+  created_at: string;
+  updated_at: string;
+  poste?: Poste;
+  station?: Station;
+}
+
+export interface RecrutementFormData {
+  nom_candidat: string;
+  prenom_candidat: string;
+  email_candidat?: string;
+  telephone_candidat?: string;
+  adresse_candidat?: string;
+  experience_professionnelle?: string;
+  poste_id?: number;
+  station_id?: number;
+  statut: 'en_attente' | 'en_cours' | 'approuve' | 'refuse' | 'annule';
+}
+
+// Interface pour les statistiques du dashboard
+export interface RecrutementStats {
+  total: number;
+  en_attente: number;
+  approuvees: number;
+  refusees: number;
+  par_departement?: { [key: string]: number };
+  par_poste?: { [key: string]: number };
+  evolution_mensuelle?: { [key: string]: number };
+}
+
+

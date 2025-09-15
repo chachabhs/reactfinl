@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { authService } from "../services/auth";
-
+import axios from "axios";
 // ✅ Type User (adapte selon ton backend Laravel)
 export interface User {
   id: number;
@@ -15,16 +15,18 @@ interface AuthState {
   token: string | null;
   isLoading: boolean;
   error: string | null;
+  fetchUser: () => Promise<void>;
 
   // ✅ Actions
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
+
   getCurrentUser: () => Promise<void>;
   clearError: () => void;
 }
 
 // ✅ Store Zustand
-export const useAuthStore = create<AuthState>((set) => ({
+export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   token: localStorage.getItem("token"),
   isLoading: false,
@@ -43,8 +45,9 @@ export const useAuthStore = create<AuthState>((set) => ({
       localStorage.setItem("role", user.role);
 
       set({ token, user, error: null });
-    } catch (err: any) {
-      set({ error: err.response?.data?.message || "Erreur de connexion" });
+    } catch (err: unknown) {
+      const error = err as { response?: { data?: { message?: string } } };
+      set({ error: error.response?.data?.message || "Erreur de connexion" });
     } finally {
       set({ isLoading: false });
     }
@@ -70,6 +73,20 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
   },
 
-  // 🧹 Nettoyer les erreurs
   clearError: () => set({ error: null }),
+  fetchUser: async () => {
+    const token = get().token;
+    if (!token) return;
+
+    try {
+      const response = await axios.get("http://127.0.0.1:8000/api/user", {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      set({ user: response.data });
+    } catch (error) {
+      console.error("Impossible de récupérer l'user", error);
+      set({ user: null, token: null });
+      localStorage.removeItem("token");
+    }
+  }
 }));

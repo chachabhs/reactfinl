@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { NavLink, useNavigate, Link } from 'react-router-dom';
 import {
   Users,
@@ -24,8 +24,8 @@ interface SidebarProps {
 }
 
 const Sidebar: React.FC<SidebarProps> = ({ isMobile, toggleSidebar }) => {
-  const { logout, user } = useAuthStore();
-  const { logout: adminLogout, admin } = useAdminAuthStore(); // Hook pour admin
+  const { logout, user,fetchUser } = useAuthStore();
+  const { logout: adminLogout, admin ,fetchAdmin } = useAdminAuthStore(); // Hook pour admin
   const navigate = useNavigate();
   const { t } = useTranslation();
   const isExpanded = true;
@@ -33,6 +33,10 @@ const Sidebar: React.FC<SidebarProps> = ({ isMobile, toggleSidebar }) => {
   // Déterminer si l'utilisateur est un admin
   const isAdmin = !!admin || localStorage.getItem('admin-token');
   const currentUser = admin || user;
+useEffect(() => {
+      fetchAdmin()
+      fetchUser()
+  }, [fetchAdmin, fetchUser]);
 
   const handleLogout = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -64,6 +68,9 @@ const Sidebar: React.FC<SidebarProps> = ({ isMobile, toggleSidebar }) => {
     {to: '/admin/points', label: t('Pointages'), icon: <Calendar />},
     {to: '/admin/mutation', label: t('Mutations'), icon: <FileText />},
     // { to: '/admin/settings', label: t('Paramètres'), icon: <Settings /> },
+    {to :'/admin/recrutement', label: t('Recrutement'), icon: <Users />},
+   { to :'/admin/affictation', label: t('Affictation'), icon: <Users />} 
+    
   ];
 
   const links = isAdmin ? adminLinks : userLinks;

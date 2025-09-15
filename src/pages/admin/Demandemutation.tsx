@@ -118,10 +118,10 @@ const Demandemutation: React.FC = () => {
 
     if (searchTerm) {
       filtered = filtered.filter(demande =>
-        demande.employee?.nom.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        demande.employee?.prenom.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        demande.stationSource?.nom_station.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        demande.stationDestination?.nom_station.toLowerCase().includes(searchTerm.toLowerCase())
+        demande.employe?.nom.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        demande.employe?.prenom.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        demande.station_source?.nom_station.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        demande.station_destination?.nom_station.toLowerCase().includes(searchTerm.toLowerCase())
       );
     }
 
@@ -299,7 +299,7 @@ const Demandemutation: React.FC = () => {
   };
 
   const handleViewDetails = (demande: DemandeMutation) => {
-    alert(`Détails de la demande:\nID: ${demande.id}\nEmployé: ${demande.employee?.nom} ${demande.employee?.prenom}\nStation source: ${demande.stationSource?.nom_station}\nStation destination: ${demande.stationDestination?.nom_station}\nMotif: ${demande.motif}\nDate: ${formatDate(demande.date_demande)}\nStatut: ${getTranslatedStatus(demande.etat)}`);
+    alert(`Détails de la demande:\nID: ${demande.id}\nEmployé: ${demande.employe?.nom} ${demande.employe?.prenom}\nStation source: ${demande.station_source?.nom_station}\nStation destination: ${demande.station_destination?.nom_station}\nMotif: ${demande.motif}\nDate: ${formatDate(demande.date_demande)}\nStatut: ${getTranslatedStatus(demande.etat)}`);
   };
 
   const getStatusIcon = (etat: string) => {
@@ -496,7 +496,7 @@ const Demandemutation: React.FC = () => {
                     {t('ID Employé')} <span className="text-red-500">*</span>
                   </label>
                   <input
-                    id="employe_id"
+                     id="employe_id"
                     type="number"
                     name="employe_id"
                     value={form.employe_id || ""}
@@ -509,7 +509,7 @@ const Demandemutation: React.FC = () => {
 
                 <div>
                   <label htmlFor="station_source_id" className="block text-sm font-medium text-gray-700 mb-2">
-                    {t('Station Source ID')} <span className="text-red-500">*</span>
+                    {t('Station Source ID')} <span className="text-red-500"></span>
                   </label>
                   <input
                     id="station_source_id"
@@ -573,7 +573,7 @@ const Demandemutation: React.FC = () => {
 
               <div>
                 <label htmlFor="motif" className="block text-sm font-medium text-gray-700 mb-2">
-                  {t('Motif')} <span className="text-red-500">*</span>
+                  {t('Motif')} <span className="text-red-500"></span>
                 </label>
                 <textarea
                   id="motif"
@@ -693,7 +693,7 @@ const Demandemutation: React.FC = () => {
                           </div>
                           <div className="ml-4">
                             <div className="text-sm font-medium text-gray-900">
-                              {demande.employee?.nom} {demande.employee?.prenom}
+                              {demande.employe?.nom} {demande.employe?.prenom}
                             </div>
                             <div className="text-sm text-gray-500">ID: {demande.employe_id}</div>
                           </div>
@@ -703,7 +703,7 @@ const Demandemutation: React.FC = () => {
                         <div className="flex items-center">
                           <MapPin className="h-4 w-4 text-gray-400 mr-2" />
                           <span className="text-sm text-gray-900">
-                            {demande.stationSource?.nom_station}
+                            {demande.station_source?.nom_station}
                           </span>
                         </div>
                       </td>
@@ -711,7 +711,7 @@ const Demandemutation: React.FC = () => {
                         <div className="flex items-center">
                           <MapPin className="h-4 w-4 text-gray-400 mr-2" />
                           <span className="text-sm text-gray-900">
-                            {demande.stationDestination?.nom_station}
+                            {demande.station_destination?.nom_station}
                           </span>
                         </div>
                       </td>

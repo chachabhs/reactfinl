@@ -23,6 +23,8 @@ import EmployePage from './pages/admin/Employe';
 import Pointage from './pages/admin/Pointage';
 import Station from './pages/admin/Station';
 import Demandemutation from './pages/admin/Demandemutation';
+import DemandeRecrutement from './pages/admin/DemanderecrutementAdmin';
+import AffictationAdmin from './pages/admin/AffictationAdmin';
 
 // Types pour les rôles
 type UserRole = 'admin' | 'user' | null;
@@ -127,8 +129,9 @@ function App() {
           <Route path="register" element={<Register />} />
           <Route path='station' element={<Station/>} />
           <Route path='mutation' element={<Demandemutation/>} />
+          <Route path='recrutement' element={<DemandeRecrutement/>} />
+          <Route path='affictation' element={<AffictationAdmin/>} />
         </Route>
-
         <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>

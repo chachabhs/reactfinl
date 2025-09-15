@@ -18,8 +18,10 @@ import { useEmployeeStore } from '../../store/employees';
 import { useAttendanceStore } from '../../store/attendance';
 import { useLeaveStore } from '../../store/leave';
 import { useTranslation } from 'react-i18next';
+import api from '../../services/api';
 
 const DashboardAdmin: React.FC = () => {
+  const [stats, setStats] = useState(null);
   const { t } = useTranslation();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -63,7 +65,23 @@ const DashboardAdmin: React.FC = () => {
     (a) => a.datePointage === today
   ).length;
   const pendingLeaves = leaves.filter((l) => l.status === 'pending').length;
-  const attendanceRate = activeEmployees > 0 ? Math.round((presentToday / activeEmployees) * 100) : 0;
+
+  useEffect(() => {
+    const fetchDashboard = async () => {
+      try {
+        const response = await api.get("http://localhost:8000/api/admin/dashboard");
+
+        if (response.data.success) {
+          setStats(response.data.dashboard);
+        }
+      } catch (error) {
+        console.error("Erreur lors du chargement du dashboard:", error);
+      }
+    };
+
+    fetchDashboard();
+  }, []);
+  const attendanceRate = stats?.employes?.actifs > 0 ? Math.round((presentToday / stats?.employes?.actifs) * 100) : 0;
 
   if (isLoading) {
     return (
@@ -142,7 +160,7 @@ const DashboardAdmin: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
         <StatCard
           title={t('Personnel Total')}
-          value={activeEmployees}
+          value={stats?.employes?.actifs}
           change={{ value: '+2 depuis hier', positive: true }}
           icon={<Users className="h-6 w-6 text-white" />}
           iconBgColor="bg-blue-600"
@@ -151,7 +169,7 @@ const DashboardAdmin: React.FC = () => {
 
         <StatCard
           title={t("Présents Aujourd'hui")}
-          value={presentToday}
+          value={stats?.pointages?.aujourdhui}
           change={{ value: `sur ${activeEmployees} employés`, positive: true }}
           icon={<UserCheck className="h-6 w-6 text-white" />}
           iconBgColor="bg-green-600"
@@ -169,7 +187,7 @@ const DashboardAdmin: React.FC = () => {
 
         <StatCard
           title={t('Congés en Attente')}
-          value={pendingLeaves}
+          value={stats?.conges?.en_attente}
           change={{ value: '+1 cette semaine', positive: false }}
           icon={<CalendarDays className="h-6 w-6 text-white" />}
           iconBgColor="bg-amber-600"
@@ -196,7 +214,7 @@ const DashboardAdmin: React.FC = () => {
           loading={isLoading}
         >
           <div className="flex justify-between items-center p-4 border-b border-gray-300">
-            <h3 className="text-lg font-semibold text-gray-900">{t('Alertes Récentes')}</h3>
+            <h3 className="text-lg font-semibold text-gray-300">{t('Alertes Récentes')}</h3>
             <button 
               className="text-sm p-1 rounded-lg hover:bg-gray-100 transition-colors"
               aria-label={t('Options')}
@@ -242,32 +260,80 @@ const DashboardAdmin: React.FC = () => {
           loading={isLoading}
         >
           <div className="flex justify-between items-center p-4 border-b border-gray-300">
-            <h3 className="text-lg font-semibold text-gray-900">{t('Demandes Récentes')}</h3>
+            <h3 className="text-lg font-semibold text-gray-300">{t('Demandes Récentes')}</h3>
             <button className="text-sm font-medium text-blue-600 hover:text-blue-800 transition-colors">
               {t('Tout voir')}
             </button>
           </div>
           <div className="p-4 space-y-3">
-            {leaves.slice(0, 3).map((leave) => (
-              <div key={leave.id} className="flex justify-between items-center p-4 bg-gray-50 rounded-lg">
+            <div className="flex justify-between items-center p-4 bg-gray-50 rounded-lg">
                 <div className="flex items-center gap-3">
                   <div className="h-12 w-12 rounded-lg bg-blue-100 flex items-center justify-center text-blue-600">
                     <CalendarDays size={20} />
                   </div>
                   <div>
                     <p className="text-sm font-semibold text-gray-900">{t('Demande de congé')}</p>
-                    <p className="text-xs text-gray-500">{leave.employeeName} - {new Date(leave.startDate).toLocaleDateString()}</p>
+                    <p className="text-xs text-gray-500">{stats?.conges?.total}</p>
                   </div>
                 </div>
                 <span className={`px-3 py-1.5 text-xs font-semibold rounded-full ${
-                  leave.status === 'approved' ? 'bg-green-100 text-green-800' :
-                  leave.status === 'rejected' ? 'bg-red-100 text-red-800' :
+                  stats?.conges?.total ? 'bg-blue-200 text-blue-800' :
                   'bg-amber-100 text-amber-800'
                 }`}>
-                  {t(leave.status)}
+                  total
                 </span>
               </div>
-            ))}
+            <div className="flex justify-between items-center p-4 bg-gray-50 rounded-lg">
+                <div className="flex items-center gap-3">
+                  <div className="h-12 w-12 rounded-lg bg-blue-100 flex items-center justify-center text-blue-600">
+                    <CalendarDays size={20} />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-gray-900">{t('Demande de congé')}</p>
+                    <p className="text-xs text-gray-500">{stats?.conges?.approuves}</p>
+                  </div>
+                </div>
+                <span className={`px-3 py-1.5 text-xs font-semibold rounded-full ${
+                  stats?.conges?.approuves ? 'bg-green-200 text-green-800' :
+                  'bg-amber-100 text-amber-800'
+                }`}>
+                  approuves
+                </span>
+              </div>
+              <div className="flex justify-between items-center p-4 bg-gray-50 rounded-lg">
+                <div className="flex items-center gap-3">
+                  <div className="h-12 w-12 rounded-lg bg-blue-100 flex items-center justify-center text-blue-600">
+                    <CalendarDays size={20} />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-gray-900">{t('Demande de congé')}</p>
+                    <p className="text-xs text-gray-500">{stats?.conges?.en_attente}</p>
+                  </div>
+                </div>
+                <span className={`px-3 py-1.5 text-xs font-semibold rounded-full ${
+                  stats?.conges?.en_attente ? 'bg-yellow-200 text-yellow-800' :
+                  'bg-amber-100 text-amber-800'
+                }`}>
+                  en attente
+                </span>
+              </div>
+              <div className="flex justify-between items-center p-4 bg-gray-50 rounded-lg">
+                <div className="flex items-center gap-3">
+                  <div className="h-12 w-12 rounded-lg bg-blue-100 flex items-center justify-center text-blue-600">
+                    <CalendarDays size={20} />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-gray-900">{t('Demande de congé')}</p>
+                    <p className="text-xs text-gray-500">{stats?.conges?.refuses}</p>
+                  </div>
+                </div>
+                <span className={`px-3 py-1.5 text-xs font-semibold rounded-full ${
+                  stats?.conges?.refuses ? 'bg-red-200 text-red-800' :
+                  'bg-amber-100 text-amber-800'
+                }`}>
+                  refuses
+                </span>
+              </div>
           </div>
         </Card>
 

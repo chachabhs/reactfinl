@@ -14,7 +14,7 @@ export const demandeMutationService = {
         per_page: number,
         total: number
       }
-    }>(`/admin/mutations?page=${page}&per_page=${perPage}`),
+    }>(`/admin/mutations?page=${page}&per_page=${perPage}&with[]=employee&with[]=stationSource&with[]=stationDestination`),
   
   // 📌 Voir une mutation spécifique
   getById: (id: number) =>

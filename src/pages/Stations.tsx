@@ -1,3 +1,4 @@
+// src/pages/Stations.tsx
 import { useEffect, useState } from 'react';
 import { Station } from '../types/api';
 import { stationService } from '../services/station';
@@ -23,8 +24,8 @@ const Stations = () => {
     const fetchStations = async () => {
       try {
         const res = await stationService.getAll();
-        setStations(res.data);
-      } catch (err) {
+        setStations(res.data?.data?.data);
+            } catch (err) {
         console.error(err);
         setError('Erreur lors du chargement des stations');
       } finally {
