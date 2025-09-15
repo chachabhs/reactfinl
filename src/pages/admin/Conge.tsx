@@ -20,8 +20,11 @@ import {
 } from "lucide-react";
 import { congeService } from '../../services/congeService';
 import { Conge, CongeFormData } from '../../types/admin';
+import{useAdminAuthStore} from '../../store/authStore';
 
 const CongeAdmin: React.FC = () => {
+  const {admin, fetchAdmin}=useAdminAuthStore();
+  const isAdmin = !!admin ||  localStorage.getItem('admin-token');
   const { t } = useTranslation();
   const [conges, setConges] = useState<Conge[]>([]);
   const [filteredConges, setFilteredConges] = useState<Conge[]>([]);
@@ -70,7 +73,10 @@ const CongeAdmin: React.FC = () => {
   useEffect(() => {
     fetchConges();
   }, [fetchConges]);
-
+  
+ useEffect(()=>{
+  fetchAdmin();
+ },[fetchAdmin]);
   const calculateStats = (congesList: Conge[]) => {
     const total = congesList.length;
     const en_attente = congesList.filter(conge => conge.etat === 'en_attente').length;
@@ -714,7 +720,7 @@ const CongeAdmin: React.FC = () => {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                         <div className="flex items-center space-x-2">
-                          {conge.etat === 'en_attente' && (
+                          {conge.etat === 'en_attente' && !isAdmin && (
                             <>
                               <button
                                 onClick={() => handleApprove(conge.id)}

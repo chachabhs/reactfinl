@@ -22,9 +22,13 @@ import {
   MapPin
 } from "lucide-react";
 import { affectationService } from '../../services/adminservices/affectationService';
-import type { Affictation, AffectationFormData } from '../../types/admin';
+import { employeeService, posteService, stationService } from '../../services/admin';
+import type { Affictation, AffectationFormData, Employee, Poste, Station } from '../../types/admin';
+import{useAdminAuthStore} from '../../store/authStore';
 
 const AffictationAdmin: React.FC = () => {
+  const {admin, fetchAdmin}=useAdminAuthStore();
+    const isAdmin = !!admin ||  localStorage.getItem('admin-token');
   const { t } = useTranslation();
   const [affectations, setAffectations] = useState<Affictation[]>([]);
   const [filteredAffectations, setFilteredAffectations] = useState<Affictation[]>([]);
@@ -37,6 +41,11 @@ const AffictationAdmin: React.FC = () => {
     date_fin: "",
     statut: "active",
   });
+  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [postes, setPostes] = useState<Poste[]>([]);
+  const [stations, setStations] = useState<Station[]>([]);
+
+  // Remove unused state variables warning by using them in the form select inputs
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -54,7 +63,9 @@ const AffictationAdmin: React.FC = () => {
     key: 'date_debut',
     direction: 'desc'
   });
-
+ useEffect(() => {
+    fetchAdmin();
+  }, [fetchAdmin]);
   const fetchAffectations = useCallback(async () => {
     try {
       setLoading(true);
@@ -99,9 +110,29 @@ const AffictationAdmin: React.FC = () => {
     }
   }, [t]);
 
+  const fetchOptions = useCallback(async () => {
+    try {
+      const [empRes, posteRes, statRes] = await Promise.all([
+        employeeService.getAll(),
+        posteService.getAll(),
+        stationService.getAll()
+      ]);
+      setEmployees(Array.isArray(empRes.data.data) ? empRes.data.data : []);
+      setPostes(Array.isArray(posteRes.data) ? posteRes.data : []);
+      setStations(Array.isArray(statRes.data) ? statRes.data : []);
+    } catch (err) {
+      console.error('Erreur lors du chargement des options:', err);
+      setEmployees([]);
+      setPostes([]);
+      setStations([]);
+    }
+  }, []);
+
   useEffect(() => {
     fetchAffectations();
-  }, [fetchAffectations]);
+    fetchOptions();
+  }, [fetchAffectations, fetchOptions]);
+  
 
   const calculateStats = (affectationsList: Affictation[]) => {
     const total = affectationsList.length;
@@ -499,45 +530,63 @@ const AffictationAdmin: React.FC = () => {
                   <label htmlFor="employe_id" className="block text-sm font-medium text-gray-700 mb-2">
                     {t('ID Employé')} <span className="text-red-500">*</span>
                   </label>
-                  <input
-                    id="employe_id"
-                    type="number"
-                    name="employe_id"
-                    value={form.employe_id || ''}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
-                    required
-                  />
+                <select
+                  id="employe_id"
+                  name="employe_id"
+                  value={form.employe_id || ''}
+                  onChange={handleInputChange}
+                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                  required
+                >
+                  <option value="">-- {t('Sélectionnez un employé')} --</option>
+                  {employees.map(emp => (
+                    <option key={emp.id} value={emp.id}>
+                      {emp.prenom} {emp.nom}
+                    </option>
+                  ))}
+                </select>
                 </div>
 
                 <div>
                   <label htmlFor="poste_id" className="block text-sm font-medium text-gray-700 mb-2">
                     {t('ID Poste')} <span className="text-red-500">*</span>
                   </label>
-                  <input
-                    id="poste_id"
-                    type="number"
-                    name="poste_id"
-                    value={form.poste_id || ''}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
-                    required
-                  />
+                <select
+                  id="poste_id"
+                  name="poste_id"
+                  value={form.poste_id || ''}
+                  onChange={handleInputChange}
+                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                  required
+                >
+                  <option value="">-- {t('Sélectionnez un poste')} --</option>
+                  {postes.map(poste => (
+                    <option key={poste.id} value={poste.id}>
+                      {poste.nom_poste}
+                    </option>
+                  ))}
+                </select>
                 </div>
 
                 <div>
                   <label htmlFor="station_id" className="block text-sm font-medium text-gray-700 mb-2">
                     {t('ID Station')} <span className="text-red-500">*</span>
                   </label>
-                  <input
-                    id="station_id"
-                    type="number"
-                    name="station_id"
-                    value={form.station_id || ''}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
-                    required
-                  />
+                <select
+                  id="station_id"
+                  name="station_id"
+                  value={form.station_id || ''}
+                  onChange={handleInputChange}
+                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                  required
+                >
+                  <option value="">-- {t('Sélectionnez une station')} --</option>
+                  {stations.map(station => (
+                    <option key={station.id_station} value={station.id_station}>
+                      {station.nom_station}
+                    </option>
+                  ))}
+                </select>
                 </div>
 
                 <div>
@@ -734,7 +783,7 @@ const AffictationAdmin: React.FC = () => {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                         <div className="flex items-center space-x-2">
-                          {affectation.statut === 'active' && (
+                          {affectation.statut === 'active' && !isAdmin && (
                             <button
                               onClick={() => handleChangeStatus(affectation.id, 'terminee')}
                               className="text-blue-600 hover:text-blue-900 p-1 rounded hover:bg-blue-50 transition-colors"
@@ -743,7 +792,7 @@ const AffictationAdmin: React.FC = () => {
                               <UserCheck className="h-4 w-4" />
                             </button>
                           )}
-                          {affectation.statut === 'en_attente' && (
+                          {affectation.statut === 'en_attente' &&  !isAdmin && (
                             <button
                               onClick={() => handleChangeStatus(affectation.id, 'active')}
                               className="text-green-600 hover:text-green-900 p-1 rounded hover:bg-green-50 transition-colors"

@@ -81,7 +81,7 @@ export interface Leave {
   id_conge: number;
   date_debut: string;
   date_fin: string;
-  etat: 'en_attente' | 'approuvée' | 'refusée';
+  etat: 'en_attente' | 'approuve' | 'refuse';
   date_demande: string;
   employe_id: number;
   type_conge_id: number;

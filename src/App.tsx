@@ -25,6 +25,7 @@ import Station from './pages/admin/Station';
 import Demandemutation from './pages/admin/Demandemutation';
 import DemandeRecrutement from './pages/admin/DemanderecrutementAdmin';
 import AffictationAdmin from './pages/admin/AffictationAdmin';
+import PosteAdmin from './pages/admin/PosteAdmin';
 
 // Types pour les rôles
 type UserRole = 'admin' | 'user' | null;
@@ -131,6 +132,8 @@ function App() {
           <Route path='mutation' element={<Demandemutation/>} />
           <Route path='recrutement' element={<DemandeRecrutement/>} />
           <Route path='affictation' element={<AffictationAdmin/>} />
+          <Route path='postes' element={<PosteAdmin/>} />
+
         </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>

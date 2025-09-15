@@ -118,7 +118,7 @@ export const roleService = {
 // ✅ Postes Management
 export const posteService = {
   getAll: () => api.get<Poste[]>('/admin/postes'),
-  create: (data: { name: string; description?: string; service_id: number }) =>
+  create: (data: { nom_poste: string; description: string; service_id: number; id_station?: number }) =>
     api.post('/admin/postes', data),
   getById: (id: number) => api.get<Poste>(`/admin/postes/${id}`),
   update: (id: number, data: Partial<Poste>) => api.put(`/admin/postes/${id}`, data),

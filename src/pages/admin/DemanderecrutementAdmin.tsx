@@ -23,8 +23,11 @@ import {
 } from "lucide-react";
 import { demandeRecrutementService } from '../../services/adminservices/demandeRecrutementService';
 import type { DemandeRecrutement, RecrutementFormData } from '../../types/admin';
+import{useAdminAuthStore} from '../../store/authStore';
 
 const DemandeRecrutement: React.FC = () => {
+    const {admin, fetchAdmin}=useAdminAuthStore();
+    const isAdmin = !!admin ||  localStorage.getItem('admin-token');
   const { t } = useTranslation();
   const [demandes, setDemandes] = useState<DemandeRecrutement[]>([]);
   const [filteredDemandes, setFilteredDemandes] = useState<DemandeRecrutement[]>([]);
@@ -56,6 +59,9 @@ const DemandeRecrutement: React.FC = () => {
     key: 'created_at',
     direction: 'desc'
   });
+  useEffect(() => {
+    fetchAdmin();
+  }, [fetchAdmin]);
 
   const fetchDemandes = useCallback(async () => {
     try {
@@ -800,7 +806,7 @@ const DemandeRecrutement: React.FC = () => {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                         <div className="flex items-center space-x-2">
-                          {demande.statut === 'en_attente' && (
+                          {demande.statut === 'en_attente' && !isAdmin && (
                             <>
                               <button
                                 onClick={() => handleApprove(demande.id)}

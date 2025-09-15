@@ -1,10 +1,10 @@
 // services/leave.ts
 import api from './api';
-import { Leave, ApiResponse } from '../types/api';
+import { Leave, ApiResponse, PaginatedResponse } from '../types/api';
 
 export const leaveService = {
-  getAll: async (): Promise<Leave[]> => {
-    const response = await api.get<Leave[]>('/conges');
+  getAll: async (): Promise<PaginatedResponse<Leave>> => {
+    const response = await api.get<PaginatedResponse<Leave>>('/conges');
     return response.data;
   },
 
@@ -25,5 +25,15 @@ export const leaveService = {
 
   delete: async (id_conge: number): Promise<void> => {
     await api.delete(`/conges/${id_conge}`);
+  },
+
+  approve: async (id: number): Promise<ApiResponse<Leave>> => {
+    const response = await api.put<ApiResponse<Leave>>(`/conges/${id}/approve`);
+    return response.data;
+  },
+
+  reject: async (id: number): Promise<ApiResponse<Leave>> => {
+    const response = await api.put<ApiResponse<Leave>>(`/conges/${id}/reject`);
+    return response.data;
   }
 };

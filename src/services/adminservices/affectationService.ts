@@ -4,7 +4,7 @@ import type { AxiosError } from 'axios';
 import type { AffectationFormData, Affictation } from '../../types/admin';
 
 // Correction du endpoint (typo dans le nom)
-const ENDPOINT = '/admin/affectations';
+const ENDPOINT = '/admin/affictations';
 
 export const affectationService = {
   /**
@@ -184,7 +184,7 @@ export const affectationService = {
    */
   async getStats() {
     try {
-      const response = await api.get(`${ENDPOINT}/stats`);
+      const response = await api.get(`${ENDPOINT}/dashboard/stats`);
       return response;
     } catch (error: unknown) {
       const err = error as AxiosError;

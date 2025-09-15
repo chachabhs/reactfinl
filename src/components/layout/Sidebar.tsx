@@ -69,7 +69,8 @@ useEffect(() => {
     {to: '/admin/mutation', label: t('Mutations'), icon: <FileText />},
     // { to: '/admin/settings', label: t('Paramètres'), icon: <Settings /> },
     {to :'/admin/recrutement', label: t('Recrutement'), icon: <Users />},
-   { to :'/admin/affictation', label: t('Affictation'), icon: <Users />} 
+   { to :'/admin/affictation', label: t('Affictation'), icon: <Users />} ,
+   {to:'/admin/postes', label: t('Poste'), icon: <Users />}
     
   ];
 

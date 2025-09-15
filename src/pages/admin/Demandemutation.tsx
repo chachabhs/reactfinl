@@ -20,8 +20,11 @@ import {
 } from "lucide-react";
 import { demandeMutationService } from '../../services/demandeMutationService';
 import { DemandeMutation, MutationFormData } from '../../types/admin';
+import{useAdminAuthStore} from '../../store/authStore';
 
 const Demandemutation: React.FC = () => {
+    const {admin, fetchAdmin}=useAdminAuthStore();
+      const isAdmin = !!admin ||  localStorage.getItem('admin-token');
   const { t } = useTranslation();
   const [demandes, setDemandes] = useState<DemandeMutation[]>([]);
   const [filteredDemandes, setFilteredDemandes] = useState<DemandeMutation[]>([]);
@@ -50,6 +53,9 @@ const Demandemutation: React.FC = () => {
     key: 'date_demande',
     direction: 'desc'
   });
+  useEffect(() => {
+    fetchAdmin();
+  }, [fetchAdmin]);
 
   const fetchDemandes = useCallback(async () => {
     try {
@@ -733,7 +739,7 @@ const Demandemutation: React.FC = () => {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                         <div className="flex items-center space-x-2">
-                          {demande.etat === 'en_attente' && (
+                          {demande.etat === 'en_attente' && !isAdmin && (
                             <>
                               <button
                                 onClick={() => handleApprove(demande.id)}

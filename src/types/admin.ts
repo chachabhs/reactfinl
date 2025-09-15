@@ -36,7 +36,7 @@ export interface Station {
 
 export interface Service {
   id: number;
-  name: string;
+  nom_service: string;
   description?: string;
   created_at: string;
   updated_at: string;
@@ -52,11 +52,14 @@ export interface Role {
 
 export interface Poste {
   id: number;
-  name: string;
+  nom_poste: string;
   description?: string;
   service_id: number;
+  id_station?: number;
   created_at: string;
   updated_at: string;
+  service?: Service;
+  station?: Station;
 }
 
 export interface Employee {
@@ -307,9 +310,10 @@ export interface EmployeeFormData {
 }
 
 export interface PosteFormData {
-  nom: string;
+  nom_poste: string;
   description: string;
   service_id?: number;
+  id_station?: number;
 }
 
 export interface RemplacementFormData {
