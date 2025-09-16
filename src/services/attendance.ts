@@ -1,44 +1,22 @@
+// services/attendance.ts
 import api from './api';
-import { AttendanceRecord, ApiResponse, PaginatedResponse } from '../types/api';
 
-// Helper override via Vite
-const getPointagesOverride = (): string | null => {
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
-  const env = typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env : undefined;
-  return env && env.VITE_POINTAGES_ENDPOINT ? String(env.VITE_POINTAGES_ENDPOINT) : null;
-};
+interface AttendanceParams {
+  date?: string;
+  shift?: string;
+  planning_id?: number;
+}
 
 export const attendanceService = {
-  getAll: async (params?: { date?: string; employe_id?: number }) => {
-    const override = getPointagesOverride();
-    const bases = [
-      ...(override ? [override] : []),
-      '/admin/admin/pointages',
-      '/admin/pointages',
-      '/pointages',
-    ];
-    for (const base of bases) {
-      try {
-        const response = await api.get(`${base}`, { params });
-        // normalize { data } paginated shape
-        const data = response.data?.data ?? response.data;
-        // If Laravel pagination: { data: { data: [] } }
-        return data?.data ? data : { data } as PaginatedResponse<AttendanceRecord>;
-      } catch {}
-    }
-    // final attempt
-    const response = await api.get<PaginatedResponse<AttendanceRecord>>('/pointages', { params });
-    return response.data;
-  },
-
-  checkIn: async (employeeId: number): Promise<ApiResponse<AttendanceRecord>> => {
-    const response = await api.post<ApiResponse<AttendanceRecord>>('/pointages', { employe_id: employeeId });
-    return response.data;
-  },
-
-  checkOut: async (employeeId: number): Promise<ApiResponse<AttendanceRecord>> => {
-    const response = await api.post<ApiResponse<AttendanceRecord>>('/pointages', { employe_id: employeeId });
-    return response.data;
-  }
+  getAll: (params?: AttendanceParams) => api.get('/pointages', { params }),
+  getById: (id: number) => api.get(`/pointages/${id}`),
+  checkIn: (data: { employe_id: number; planning_id: number; shift?: string }) =>
+    api.post('/pointages/check-in', data),
+  checkOut: (data: { employe_id: number; planning_id: number; shift: string }) =>
+    api.post('/pointages/check-out', data),
+  getStats: (params?: AttendanceParams) => api.get('/pointages-stats', { params }),
+  getDashboard: () => api.get('/pointages-dashboard'),
+  export: (params?: AttendanceParams) => api.get('/pointage/exporter', { params }),
+  getEmployeePointages: (employe_id: number, params?: AttendanceParams) =>
+    api.get(`/employes/${employe_id}/pointages`, { params }),
 };

@@ -1,5 +1,5 @@
 // src/pages/Dashboard.tsx
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Users,
   UserCheck,
@@ -11,34 +11,47 @@ import {
 import Card from '../components/ui/Card';
 import StatCard from '../components/dashboard/StatCard';
 import AttendanceChart from '../components/dashboard/AttendanceChart';
-import { useEmployeeStore } from '../store/employees';
-import { useAttendanceStore } from '../store/attendance';
-import { useLeaveStore } from '../store/leave';
 import { useTranslation } from 'react-i18next';
+import { fetchDashboard } from '../services/dashboard';
+import type { DashboardData, Employee } from '../types/api';
 
 const Dashboard: React.FC = () => {
   const { t } = useTranslation();
 
-  // Stores
-  const { employees, fetchEmployees } = useEmployeeStore();
-  const { attendanceRecords, fetchAttendance } = useAttendanceStore();
-  const { leaves, fetchLeaves } = useLeaveStore();
+  const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
 
-  // Fetch data from APIs on mount
+  // Fetch dashboard data from API
   useEffect(() => {
-    fetchEmployees();
-    fetchAttendance();
-    fetchLeaves();
-  }, []);
+    const loadDashboard = async () => {
+      try {
+        setLoading(true);
+        const data = await fetchDashboard();
+        setDashboardData(data);
+        setError(null);
+      } catch (err) {
+        setError(t('Erreur lors du chargement des données'));
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadDashboard();
+  }, [t]);
 
-  // --- Calculs dynamiques ---
-  const activeEmployees = employees.filter((e) => e.status === 'actif').length;
-  const today = new Date().toISOString().split('T')[0];
-  const presentToday = attendanceRecords.filter(
-    (a) => a.date_pointage === today
-  ).length;
-  const pendingLeaves = leaves.filter((l) => l.status === 'pending').length;
-  const totalAttendanceRecords = attendanceRecords.length;
+  if (loading) {
+    return <div>{t('Chargement...')}</div>;
+  }
+
+  if (error) {
+    return <div className="text-red-600">{error}</div>;
+  }
+
+  // Calculate some values for display
+  const activeEmployees = dashboardData?.employes.actifs ?? 0;
+  const presentToday = dashboardData?.pointages.total ?? 0;
+  const pendingLeaves = dashboardData?.conges.en_attente ?? 0;
+  const totalAttendanceRecords = dashboardData?.pointages.total ?? 0;
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -46,7 +59,7 @@ const Dashboard: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
         <StatCard
           title={t('Personnel Total')}
-          value={activeEmployees}
+          value={dashboardData?.employes.total ?? 0}
           change={{ value: '2', positive: true }}
           icon={<Users className="h-5 w-5 text-primary-600" />}
           iconBgColor="bg-primary-100"

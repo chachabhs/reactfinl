@@ -1,4 +1,3 @@
-// src/types/api.ts
 // ✅ Utilisateur authentifié
 export interface User {
   id: number;
@@ -59,21 +58,55 @@ export interface Employee {
 }
 
 // ✅ Pointage / Présence
+// types/api.ts
 export interface AttendanceRecord {
-  id_pointage: number;
+  id: number;
+  date: string;
+  heure_arrivee: string;
+  heure_depart: string;
+  etat: 'present' | 'absent' | 'retard';
+  remarque?: string;
+  employe_id: number;
+  planning_id?: number;
+  shift?: string;
+  created_at?: string;
+  updated_at?: string;
+}
+// types/api.ts
+// types/api.ts
+export interface Pointage {
+  id: number;
   date: string;
   heure_arrivee: string | null;
   heure_depart: string | null;
   etat: string;
   remarque: string | null;
+  shift: string;
   employe_id: number;
+  planning_id: number;
   employe?: {
     id_employe: number;
     nom: string;
     prenom: string;
-    // أي خصائص أخرى تريدها من جدول employes
-  }
+  };
+  planning?: {
+    id: number;
+    shift: string;
+    date_debut: string;
+    date_fin: string;
+  };
 }
+// export interface Employee {
+//   id: number;
+//   nom: string;
+//   prenom: string;
+//   email?: string;
+//   telephone?: string;
+//   poste?: string;
+//   station_id?: number;
+//   created_at?: string;
+//   updated_at?: string;
+// }
 
 // ✅ Congé
 // types/api.ts
@@ -151,4 +184,96 @@ export interface PaginatedResponse<T> {
     to: number;
     total: number;
   };
+}
+export interface Remplacement {
+  id: number;
+  employe_remplacant_id: number;
+  station_id: number;
+  poste_id: number;
+  type_remplacement: string;
+  date_debut_remplacement: string;
+  date_fin_remplacement: string | null;
+  statut: string;
+  employeRemplacant?: {
+    id: number;
+    nom: string;
+    prenom: string;
+  };
+  station?: {
+    id_station: number;
+    nom: string;
+  };
+  poste?: {
+    id: number;
+    nom: string;
+  };
+}
+export interface Affictation {
+  id: number;
+  employe_id: number;
+  poste_id: number;
+  station_id: number;
+  date_debut: string;
+  date_fin: string | null;
+  statut: string;
+  employe?: {
+    id: number;
+    nom: string;
+    prenom: string;
+  };
+  station?: {
+    id_station: number;
+    nom: string;
+  };
+  poste?: {
+    id: number;
+    nom: string;
+  };
+}
+// types/api.ts
+export interface DemandeRecrutement {
+  id: number;
+  nom_candidat: string;
+  prenom_candidat: string;
+  email_candidat: string;
+  telephone_candidat: string;
+  adresse_candidat: string;
+  experience_professionnelle: string;
+  statut: string;
+  date_demande: string;
+  poste_id: number;
+  station_id: number;
+  poste?: {
+    id: number;
+    nom: string;
+  };
+  station?: {
+    id_station: number;
+    nom: string;
+  };
+}
+
+// Dashboard data interfaces
+export interface DashboardStats {
+  total: number;
+  actifs?: number;
+  en_attente?: number;
+  approuve?: number;
+  rejete?: number;
+  valide?: number;
+  en_cours?: number;
+}
+
+export interface DashboardData {
+  employes: DashboardStats;
+  conges: DashboardStats;
+  pointages: DashboardStats;
+  affectations: DashboardStats;
+  remplacements: DashboardStats;
+  postes: DashboardStats;
+  services: DashboardStats;
+  stations: DashboardStats;
+  types_conges: DashboardStats;
+  demandes_mutation: DashboardStats;
+  demandes_recrutement: DashboardStats;
 }

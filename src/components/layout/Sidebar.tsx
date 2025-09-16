@@ -56,6 +56,9 @@ useEffect(() => {
     { to: '/leaves', label: t('Congés'), icon: <ClipboardCheck /> },
     { to: '/stations', label: t('Stations'), icon: <Building /> },
     { to: '/transfers', label: t('Mutations'), icon: <FileText /> },
+    { to: '/recrutement', label: t('Recrutement'), icon: <Users /> },
+    { to: '/affictation', label: t('Affictation'), icon: <Users /> },
+    { to: '/remplacement', label: t('remplacement'), icon: <Users /> },
   ];
 
   // Liens pour les administrateurs
@@ -70,8 +73,8 @@ useEffect(() => {
     // { to: '/admin/settings', label: t('Paramètres'), icon: <Settings /> },
     {to :'/admin/recrutement', label: t('Recrutement'), icon: <Users />},
    { to :'/admin/affictation', label: t('Affictation'), icon: <Users />} ,
-   {to:'/admin/postes', label: t('Poste'), icon: <Users />}
-    
+   {to:'/admin/postes', label: t('Poste'), icon: <Users />},
+   {to:'/admin/remplacement', label: t('remplacement'), icon: <Users />},
   ];
 
   const links = isAdmin ? adminLinks : userLinks;

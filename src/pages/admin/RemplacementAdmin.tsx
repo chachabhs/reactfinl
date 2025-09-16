@@ -19,11 +19,13 @@ import {
   Briefcase
 } from "lucide-react";
 import remplacementService from '../../services/remplacementService';
-import { Remplacement, RemplacementFormData } from '../../types/admin';
+import { employeeService, stationService, posteService } from '../../services/admin';
+import { Remplacement, RemplacementFormData, Employee, Station, Poste } from '../../types/admin';
 import { useAdminAuthStore } from '../../store/authStore';
 
 const RemplacementAdmin: React.FC = () => {
   const { admin, fetchAdmin } = useAdminAuthStore();
+  const isAdmin = !!admin || localStorage.getItem('admin-token');
   const { t } = useTranslation();
   const [remplacements, setRemplacements] = useState<Remplacement[]>([]);
   const [filteredRemplacements, setFilteredRemplacements] = useState<Remplacement[]>([]);
@@ -54,14 +56,17 @@ const RemplacementAdmin: React.FC = () => {
     key: 'date_debut_remplacement',
     direction: 'desc'
   });
+  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [stations, setStations] = useState<Station[]>([]);
+  const [postes, setPostes] = useState<Poste[]>([]);
 
   const fetchRemplacements = useCallback(async () => {
     try {
       setLoading(true);
       const response = await remplacementService.getAll();
-      setRemplacements(response.data);
-      setFilteredRemplacements(response.data);
-      calculateStats(response.data);
+      setRemplacements(response);
+      setFilteredRemplacements(response);
+      calculateStats(response);
     } catch (err) {
       setError(t('Erreur lors du chargement des remplacements'));
       console.error(err);
@@ -77,6 +82,24 @@ const RemplacementAdmin: React.FC = () => {
   useEffect(() => {
     fetchAdmin();
   }, [fetchAdmin]);
+
+  useEffect(() => {
+    const fetchLists = async () => {
+      try {
+        const [employeesRes, stationsRes, postesRes] = await Promise.all([
+          employeeService.getAll(),
+          stationService.getAll(),
+          posteService.getAll()
+        ]);
+        setEmployees(Array.isArray(employeesRes.data) ? employeesRes.data : []);
+        setStations(Array.isArray(stationsRes.data) ? stationsRes.data : []);
+        setPostes(Array.isArray(postesRes.data) ? postesRes.data : []);
+      } catch (err) {
+        console.error('Erreur lors du chargement des listes:', err);
+      }
+    };
+    fetchLists();
+  }, []);
 
   const calculateStats = (remplacementsList: Remplacement[]) => {
     const total = remplacementsList.length;
@@ -97,10 +120,10 @@ const RemplacementAdmin: React.FC = () => {
 
     if (searchTerm) {
       filtered = filtered.filter(remplacement =>
-        remplacement.employeRemplacant?.nom.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        remplacement.employeRemplacant?.prenom.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        remplacement.station?.nom.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        remplacement.poste?.nom.toLowerCase().includes(searchTerm.toLowerCase())
+        remplacement.employe_remplacant?.nom.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        remplacement.employe_remplacant?.prenom.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        remplacement.station?.nom_station.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        remplacement.poste?.nom_poste.toLowerCase().includes(searchTerm.toLowerCase())
       );
     }
 
@@ -170,11 +193,18 @@ const RemplacementAdmin: React.FC = () => {
       await fetchRemplacements();
       resetForm();
     } catch (err: unknown) {
-      if (err && typeof err === 'object' && 'response' in err && err.response && typeof err.response === 'object' && 'data' in err.response && err.response.data && typeof err.response.data === 'object' && 'errors' in err.response.data && err.response.data.errors) {
-        const messages = Object.values(err.response.data.errors).flat();
-        setError(messages.join(" "));
-      } else if (err && typeof err === 'object' && 'message' in err && typeof err.message === 'string') {
-        setError(err.message);
+      if (err && typeof err === 'object' && 'response' in err) {
+        const response = (err as { response?: { status?: number, data?: { errors?: Record<string, string[]>, message?: string } } }).response;
+        if (response?.status === 422 && response?.data?.errors) {
+          const messages = Object.values(response.data.errors).flat();
+          setError(messages.join(" "));
+        } else if (response?.data?.message) {
+          setError(response.data.message);
+        } else if (typeof err === 'object' && 'message' in err && typeof (err as { message?: string }).message === 'string') {
+          setError((err as { message: string }).message);
+        } else {
+          setError(t('Erreur lors de l\'enregistrement du remplacement'));
+        }
       } else {
         setError(t('Erreur lors de l\'enregistrement du remplacement'));
       }
@@ -256,7 +286,7 @@ const RemplacementAdmin: React.FC = () => {
 
   const handleViewDetails = (remplacement: Remplacement) => {
     console.log('Viewing details for remplacement:', remplacement);
-    alert(`Détails du remplacement:\nID: ${remplacement.id}\nEmployé: ${remplacement.employeRemplacant?.prenom} ${remplacement.employeRemplacant?.nom}\nStation: ${remplacement.station?.nom}\nPoste: ${remplacement.poste?.nom}\nType: ${getTranslatedType(remplacement.type_remplacement)}\nPériode: ${formatDate(remplacement.date_debut_remplacement)} - ${remplacement.date_fin_remplacement ? formatDate(remplacement.date_fin_remplacement) : t('Non définie')}\nStatut: ${getTranslatedStatus(remplacement.statut)}`);
+    alert(`Détails du remplacement:\nID: ${remplacement.id}\nEmployé: ${remplacement.employe_remplacant?.prenom} ${remplacement.employe_remplacant?.nom}\nStation: ${remplacement.station?.nom_station}\nPoste: ${remplacement.poste?.nom_poste}\nType: ${getTranslatedType(remplacement.type_remplacement)}\nPériode: ${formatDate(remplacement.date_debut_remplacement)} - ${remplacement.date_fin_remplacement ? formatDate(remplacement.date_fin_remplacement) : t('Non définie')}\nStatut: ${getTranslatedStatus(remplacement.statut)}`);
   };
 
   const getStatusIcon = (statut: string) => {
@@ -319,6 +349,17 @@ const RemplacementAdmin: React.FC = () => {
       default: return type;
     }
   };
+
+  if (!isAdmin) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold text-gray-800 mb-4">Accès refusé</h1>
+          <p className="text-gray-600">Vous n'avez pas les permissions nécessaires pour accéder à cette page.</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
@@ -464,7 +505,7 @@ const RemplacementAdmin: React.FC = () => {
           </div>
         )}
 
-        {success && (
+        {success &&  (
           <div className="bg-green-50 border-l-4 border-green-500 p-4 mb-6 rounded shadow-sm">
             <div className="flex">
               <div className="flex-shrink-0">
@@ -493,55 +534,70 @@ const RemplacementAdmin: React.FC = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <div>
                   <label htmlFor="employe_remplacant_id" className="block text-sm font-medium text-gray-700 mb-2">
-                    {t('ID Employé Remplaçant')} <span className="text-red-500">*</span>
+                    {t('Employé Remplaçant')} <span className="text-red-500">*</span>
                   </label>
-                  <input
+                  <select
                     id="employe_remplacant_id"
-                    type="number"
                     name="employe_remplacant_id"
                     value={form.employe_remplacant_id || ""}
                     onChange={handleInputChange}
                     className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
                     required
-                    min="1"
-                  />
+                  >
+                    <option value="">{t('Sélectionner un employé')}</option>
+                    {(employees || []).map(employee => (
+                      <option key={employee.id} value={employee.id}>
+                        {employee.prenom} {employee.nom}
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 <div>
                   <label htmlFor="station_id" className="block text-sm font-medium text-gray-700 mb-2">
-                    {t('ID Station')} <span className="text-red-500">*</span>
+                    {t('Station')} <span className="text-red-500">*</span>
                   </label>
-                  <input
+                  <select
                     id="station_id"
-                    type="number"
                     name="station_id"
                     value={form.station_id || ""}
                     onChange={handleInputChange}
                     className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
                     required
-                    min="1"
-                  />
+                  >
+                    <option value="">{t('Sélectionner une station')}</option>
+                    {stations.map(station => (
+                      <option key={station.id_station} value={station.id_station}>
+                        {station.nom_station}
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 <div>
                   <label htmlFor="poste_id" className="block text-sm font-medium text-gray-700 mb-2">
-                    {t('ID Poste')} <span className="text-red-500">*</span>
+                    {t('Poste')} <span className="text-red-500">*</span>
                   </label>
-                  <input
+                  <select
                     id="poste_id"
-                    type="number"
                     name="poste_id"
                     value={form.poste_id || ""}
                     onChange={handleInputChange}
                     className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
                     required
-                    min="1"
-                  />
+                  >
+                    <option value="">{t('Sélectionner un poste')}</option>
+                    {postes.map(poste => (
+                      <option key={poste.id} value={poste.id}>
+                        {poste.nom_poste}
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 <div>
                   <label htmlFor="type_remplacement" className="block text-sm font-medium text-gray-700 mb-2">
-                    {t('Type de remplacement')} <span className="text-red-500">*</span>
+                    {t('Type de remplacement')} <span className="text-red-500"></span>
                   </label>
                   <select
                     id="type_remplacement"
@@ -717,7 +773,7 @@ const RemplacementAdmin: React.FC = () => {
                           </div>
                           <div className="ml-4">
                             <div className="text-sm font-medium text-gray-900">
-                              {remplacement.employeRemplacant?.prenom} {remplacement.employeRemplacant?.nom}
+                              {remplacement.employe_remplacant?.prenom} {remplacement.employe_remplacant?.nom}
                             </div>
                             <div className="text-sm text-gray-500">ID: {remplacement.employe_remplacant_id}</div>
                           </div>
@@ -767,7 +823,7 @@ const RemplacementAdmin: React.FC = () => {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                         <div className="flex items-center space-x-2">
-                          {remplacement.statut === 'en_cours' && (
+                          {remplacement.statut === 'en_cours' && !isAdmin && (
                             <>
                               <button
                                 onClick={() => handleChangeStatus(remplacement.id, 'termine')}

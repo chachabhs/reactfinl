@@ -204,15 +204,19 @@ export interface Remplacement {
   id: number;
   employe_remplace_id: number;
   employe_remplacant_id: number;
-  date_debut: string;
-  
-  date_fin: string;
+  station_id: number;
+  poste_id: number;
+  type_remplacement: string;
+  date_debut_remplacement: string;
+  date_fin_remplacement: string;
   motif: string;
   statut: 'en_cours' | 'termine' | 'annule';
   created_at: string;
   updated_at: string;
   employe_remplace?: Employee;
   employe_remplacant?: Employee;
+  station?: Station;
+  poste?: Poste;
 }
 
 export interface Planning {

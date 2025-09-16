@@ -33,7 +33,7 @@ export const remplacementService = {
 
   // 📌 Changer le statut d'un remplacement
   changeStatus: async (id: number, status: string): Promise<Remplacement> => {
-    const response = await api.patch<ApiResponse<Remplacement>>(`/admin/remplacements/${id}/status`, { statut: status });
+    const response = await api.patch<ApiResponse<Remplacement>>(`/admin/remplacements/${id}/statut`, { statut: status });
     return response.data.data!;
   }
 };

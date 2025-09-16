@@ -26,6 +26,12 @@ import Demandemutation from './pages/admin/Demandemutation';
 import DemandeRecrutement from './pages/admin/DemanderecrutementAdmin';
 import AffictationAdmin from './pages/admin/AffictationAdmin';
 import PosteAdmin from './pages/admin/PosteAdmin';
+import RemplacementAdmin from './pages/admin/RemplacementAdmin';
+import RemplacementUser from './pages/RemplacementUser';
+// import Footer from './components/layout/Footer';
+import AffictationUser from './pages/AffictationUser';
+import Recrutement from './pages/Recrutement';
+
 
 // Types pour les rôles
 type UserRole = 'admin' | 'user' | null;
@@ -67,7 +73,7 @@ const ProtectedRoute: React.FC<{
 
 function App() {
   const darkMode = useThemeStore((state) => state.darkMode);
-  const initialize = useAuthStore((state) => state.clearError);
+  const fetchUser = useAuthStore((state) => state.fetchUser);
 
   // ✅ ضبط الوضع الليلي
   useEffect(() => {
@@ -80,7 +86,10 @@ function App() {
 
   // ✅ استرجاع بيانات المستخدم من الـ token
   useEffect(() => {
-    initialize();
+    const loadUser = async () => {
+      await fetchUser();
+    };
+    loadUser();
   }, []);
 
   return (
@@ -111,6 +120,9 @@ function App() {
           <Route path="transfers" element={<Transfers />} />
           <Route path="employee-form-example" element={<EmployeeFormExample />} />
           <Route path="employeesedit/:id" element={<EditEmployeeProfile />} />
+          <Route path='remplacement' element={<RemplacementUser/>}/>
+          <Route path='affictation' element={<AffictationUser/>}/>
+          <Route path='recrutement' element={<Recrutement/>}/>
         </Route>
 
         {/* Routes administrateur */}
@@ -119,6 +131,7 @@ function App() {
           element={
             <ProtectedRoute requiredRole="admin" fallbackPath="/admin/login">
               <Layout />
+               {/* <Footer/> */}
             </ProtectedRoute>
           }
         >
@@ -133,10 +146,15 @@ function App() {
           <Route path='recrutement' element={<DemandeRecrutement/>} />
           <Route path='affictation' element={<AffictationAdmin/>} />
           <Route path='postes' element={<PosteAdmin/>} />
+          <Route path='remplacement' element={<RemplacementAdmin/>} />
+          
+
 
         </Route>
+     
         <Route path="*" element={<NotFound />} />
       </Routes>
+       
     </BrowserRouter>
   );
 }
