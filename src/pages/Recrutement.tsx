@@ -51,7 +51,7 @@ const Recrutement: React.FC = () => {
       // Handle both paginated response and direct array response
       let demandesData: DemandeRecrutement[] = [];
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const responseData = response.data as any;
+      const responseData = response.data.data as any;
       if (Array.isArray(responseData)) {
         demandesData = responseData;
       } else if (responseData?.data && Array.isArray(responseData.data)) {
@@ -430,13 +430,13 @@ const Recrutement: React.FC = () => {
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                         <div className="flex items-center">
                           <Briefcase className="h-4 w-4 mr-1 text-gray-400" />
-                          {demande.poste?.nom}
+                          {demande.poste?.nom_poste}
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                         <div className="flex items-center">
                           <Building className="h-4 w-4 mr-1 text-gray-400" />
-                          {demande.station?.nom}
+                          {demande.station?.nom_station}
                         </div>
                         <div className="text-sm text-gray-500 flex items-center">
                           <MapPin className="h-3 w-3 mr-1" />

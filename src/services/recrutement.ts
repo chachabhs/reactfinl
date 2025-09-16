@@ -7,7 +7,7 @@ export const recrutementService = {
   getById: (id: number) => api.get(`/demandes-recrutement/${id}`),
   
   updateStatus: (id: number, status: string) => 
-    api.put(`/demandes-recrutement/${id}/statut`, { statut: status }),
+    api.put(`/demandes-recrutement/${id}/update-statut`, { statut: status }),
   
   exporter: (filters: any) => 
     api.get('/demandes-recrutement/exporter', { params: filters }),

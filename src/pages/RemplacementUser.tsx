@@ -441,7 +441,7 @@ const RemplacementUser: React.FC = () => {
                           </div>
                           <div className="ml-4">
                             <div className="text-sm font-medium text-gray-900">
-                              {remplacement.employeRemplacant?.prenom} {remplacement.employeRemplacant?.nom}
+                              {remplacement.employeRemplacant?.employe_prenom} {remplacement.employeRemplacant?.employe_nom}
                             </div>
                             <div className="text-sm text-gray-500">ID: {remplacement.employeRemplacant?.id}</div>
                           </div>
@@ -450,13 +450,13 @@ const RemplacementUser: React.FC = () => {
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                         <div className="flex items-center">
                           <Building className="h-4 w-4 text-gray-400 mr-2" />
-                          {remplacement.station?.nom}
+                          {remplacement.station?.nom_station}
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                         <div className="flex items-center">
                           <Briefcase className="h-4 w-4 text-gray-400 mr-2" />
-                          {remplacement.poste?.nom}
+                          {remplacement.poste?.nom_poste}
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">

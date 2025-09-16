@@ -1,3 +1,4 @@
+// src/pages/Attendance.tsx
 import React, { useEffect, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -76,8 +77,8 @@ const Attendance: React.FC = () => {
       let pointagesData: PointageWithRelations[] = [];
       
       if (response.data && typeof response.data === 'object') {
-        if (Array.isArray(response.data.data)) {
-          pointagesData = response.data.data;
+        if (Array.isArray(response.data.data.data)) {
+          pointagesData = response.data.data.data;
         } else if (Array.isArray(response.data)) {
           pointagesData = response.data;
         }

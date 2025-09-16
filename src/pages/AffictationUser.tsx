@@ -56,7 +56,7 @@ const AffictationUser: React.FC = () => {
       // Handle both paginated response and direct array response
       let affictationsData: Affictation[] = [];
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const responseData = response.data as any;
+      const responseData = response.data.data as any;
       if (Array.isArray(responseData)) {
         affictationsData = responseData;
       } else if (responseData?.data && Array.isArray(responseData.data)) {
